@@ -1,0 +1,191 @@
+<!DOCTYPE html>
+<html lang="en">  
+<head>  
+    <meta charset="UTF-8">  
+    <title>Sona 99 Admin | Command Center</title>  
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">  
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&display=swap" rel="stylesheet">  
+    <style>  
+        :root { --p: #fbbf24; --bg: #030712; --s: #111827; --t: #f9fafb; --border: rgba(255,255,255,0.06); --glass: rgba(17, 24, 39, 0.8); --success: #22c55e; }  
+        * { margin:0; padding:0; box-sizing:border-box; font-family: 'Plus Jakarta Sans', sans-serif; }  
+        body { background: var(--bg); color: var(--t); padding-bottom: 100px; }  
+        .exec-header { padding: 30px 20px; background: linear-gradient(to bottom, #111827, #030712); border-bottom: 1px solid var(--border); }  
+        .stats-container { display: flex; gap: 15px; padding: 0 20px; margin-top: -25px; overflow-x: auto; scrollbar-width: none; }  
+        .stat-pill { background: var(--s); border: 1px solid var(--border); padding: 20px; border-radius: 24px; min-width: 140px; flex-shrink: 0; }  
+        .admin-nav { position: fixed; bottom: 20px; left: 10px; right: 10px; background: var(--glass); backdrop-filter: blur(20px); display: flex; justify-content: space-around; padding: 15px; border-radius: 24px; border: 1px solid var(--border); z-index: 1000; }  
+        .nav-tab { color: #64748b; text-align: center; font-size: 9px; cursor: pointer; flex: 1; font-weight: 700; text-transform: uppercase; }  
+        .nav-tab.active { color: var(--p); }  
+        .page { display: none; padding: 20px; animation: fadeIn 0.3s ease; }  
+        .page.active { display: block; }  
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .glass-card { background: var(--s); border-radius: 24px; border: 1px solid var(--border); padding: 20px; margin-bottom: 15px; position: relative;}  
+        input, textarea { width: 100%; background: #030712; border: 1px solid var(--border); border-radius: 14px; padding: 14px; color: white; margin-bottom: 10px; outline: none; }  
+        .btn-prime { background: var(--p); color: #000; border: none; padding: 16px; border-radius: 16px; font-weight: 800; width: 100%; cursor: pointer; }  
+        .badge { font-size: 10px; padding: 4px 12px; border-radius: 50px; font-weight: 800; background: rgba(251, 191, 36, 0.1); color: #fbbf24; border: 1px solid rgba(251, 191, 36, 0.2); }  
+        .action-btn { padding: 8px 15px; border-radius: 10px; font-size: 12px; font-weight: 700; cursor: pointer; border: none; transition: 0.2s; }
+        .btn-del { background: rgba(239, 68, 68, 0.1); color: #ef4444; border: 1px solid rgba(239, 68, 68, 0.2); }
+        .btn-status { background: rgba(251, 191, 36, 0.1); color: var(--p); border: 1px solid rgba(251, 191, 36, 0.2); }
+        #urlBox { margin-top: 15px; word-break: break-all; background: #030712; padding: 12px; border-radius: 12px; font-size: 11px; border: 1px dashed var(--p); color: #22c55e; }
+    </style>
+</head>  
+<body>  
+
+<header class="exec-header">  
+    <h1 style="font-size: 24px;">Sona 99 <span style="color: var(--p);">Admin</span></h1>  
+</header>  
+
+<div class="stats-container">  
+    <div class="stat-pill"><h4>Sales</h4><p id="stat-rev" style="font-weight: 800; color: var(--p); font-size: 20px;">₹0</p></div>  
+    <div class="stat-pill"><h4>Orders</h4><p id="stat-active" style="font-weight: 800; font-size: 20px;">0</p></div>  
+    <div class="stat-pill"><h4>DMs</h4><p id="stat-msgs" style="font-weight: 800; font-size: 20px; color: #22c55e;">0</p></div>
+</div>  
+
+<!-- PAGE: ADD PRODUCT -->
+<div id="tab-add" class="page active">  
+    <div class="glass-card">  
+        <h3 style="margin-bottom:20px;">✨ Add New Item</h3>  
+        <input type="text" id="p-name" placeholder="Product Name">  
+        <input type="number" id="p-price" placeholder="Price (₹)">  
+        <input type="text" id="p-category" placeholder="Category">
+        <input type="text" id="p-img" placeholder="Image URL (Get from PHOTO tab)">  
+        <input type="number" id="p-qty" placeholder="Stock Quantity">  
+        <textarea id="p-desc" placeholder="Details..."></textarea>  
+        <button class="btn-prime" onclick="window.addProduct()">PUBLISH PRODUCT</button>  
+    </div>  
+</div>  
+
+<!-- PAGE: PHOTO UPLOADER (RESTORED) -->
+<div id="tab-photo" class="page">
+    <div class="glass-card">
+        <h3 style="margin-bottom:10px;">📸 Photo to URL</h3>
+        <p style="font-size: 11px; opacity: 0.6; margin-bottom: 15px;">Upload here to get the link for your product.</p>
+        <input type="file" id="fileInput" accept="image/*">
+        <button class="btn-prime" style="background:#22c55e; color:white;" onclick="window.uploadToCloud()">UPLOAD TO CLOUD</button>
+        <div id="urlBox">No link generated yet.</div>
+    </div>
+</div>
+
+<!-- PAGE: INVENTORY -->
+<div id="tab-inventory" class="page"> <h3 style="margin-bottom: 15px;">Live Inventory</h3> <div id="product-list"></div> </div>  
+
+<!-- PAGE: ORDERS -->
+<div id="tab-orders" class="page"> <h3 style="margin-bottom: 15px;">Order Management</h3> <div id="order-list"></div> </div>  
+
+<!-- PAGE: CHATS -->
+<div id="tab-chats" class="page">
+    <h3 style="margin-bottom: 15px;">Customer Messages</h3>
+    <div id="message-list"></div>
+</div>
+
+<nav class="admin-nav">  
+    <div class="nav-tab active" onclick="window.switchTab('tab-add', this)">➕ ADD</div>  
+    <div class="nav-tab" onclick="window.switchTab('tab-photo', this)">📸 PHOTO</div>
+    <div class="nav-tab" onclick="window.switchTab('tab-inventory', this)">📦 STOCK</div>  
+    <div class="nav-tab" onclick="window.switchTab('tab-orders', this)">🔔 ORDERS</div>  
+    <div class="nav-tab" onclick="window.switchTab('tab-chats', this)">💬 CHATS</div>
+</nav>
+
+<script type="module">  
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js";  
+    import { getFirestore, collection, onSnapshot, addDoc, doc, updateDoc, deleteDoc, query, orderBy, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js";  
+  
+    const firebaseConfig = { apiKey: "AIzaSyCEPPUhxYYwB25fL7X348UAIfB2cZLHiQ4", authDomain: "sona99store-3c646.firebaseapp.com", projectId: "sona99store-3c646", storageBucket: "sona99store-3c646.firebasestorage.app", messagingSenderId: "425120637810", appId: "1:425120637810:web:37a7b77bb3aaaaac2c73eb" };  
+    const app = initializeApp(firebaseConfig); const db = getFirestore(app);  
+  
+    // Globalizing functions for module-based script
+    window.switchTab = (id, el) => {  
+        document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));  
+        document.getElementById(id).classList.add('active');  
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));  
+        el.classList.add('active');  
+    };  
+
+    // IMAGE UPLOAD LOGIC
+    window.uploadToCloud = async () => {
+        const file = document.getElementById("fileInput").files[0];
+        const box = document.getElementById("urlBox");
+        if(!file) return alert("Select a file!");
+        
+        box.innerText = "⏳ Uploading...";
+        const formData = new FormData();
+        formData.append("file", file);
+        formData.append("upload_preset", "Hellow");
+
+        try {
+            const res = await fetch("https://api.cloudinary.com/v1_1/dd9qtkgtf/image/upload", { method: "POST", body: formData });
+            const data = await res.json();
+            if(data.secure_url) {
+                box.innerHTML = `✅ Link: ${data.secure_url} <br><button class="action-btn btn-status" onclick="navigator.clipboard.writeText('${data.secure_url}'); alert('Copied!')">COPY LINK</button>`;
+                document.getElementById('p-img').value = data.secure_url;
+            } else { box.innerText = "❌ Upload Failed"; }
+        } catch (e) { alert("Error connecting to Cloudinary"); }
+    };
+
+    // PRODUCTS
+    onSnapshot(collection(db, "products"), snap => {  
+        let h = ""; snap.forEach(d => {  
+            const p = d.data();  
+            h += `<div class="glass-card" style="display:flex; gap:15px; align-items:center;">
+                <img src="${p.image}" style="width:50px; height:50px; border-radius:10px; object-fit:cover;" onerror="this.src='https://via.placeholder.com/50'">
+                <div style="flex:1"><b>${p.name}</b><br><small>₹${p.price}</small></div>
+                <button class="action-btn btn-del" onclick="window.deleteItem('${d.id}')">Delete</button>
+            </div>`;  
+        });  
+        document.getElementById('product-list').innerHTML = h || "No Products";  
+    });  
+    window.deleteItem = async (id) => { if(confirm("Delete product?")) await deleteDoc(doc(db, "products", id)); };
+    
+    window.addProduct = async () => {  
+        const name = document.getElementById('p-name').value, price = Number(document.getElementById('p-price').value), category = document.getElementById('p-category').value, image = document.getElementById('p-img').value, stock = Number(document.getElementById('p-qty').value), description = document.getElementById('p-desc').value;
+        if(!name || !price) return alert("Missing Info");  
+        await addDoc(collection(db, "products"), { name, price, category, image, stock, description, createdAt: serverTimestamp() });  
+        alert("Published!"); 
+        ["p-name", "p-price", "p-category", "p-img", "p-qty", "p-desc"].forEach(i => document.getElementById(i).value = "");
+    };  
+
+    // ORDERS
+    onSnapshot(query(collection(db, "orders"), orderBy("date", "desc")), snap => {  
+        let h = "", rev = 0, active = 0;  
+        snap.forEach(d => {  
+            const o = d.data(); const total = Number(o.total) || 0;
+            if(o.status === "Delivered") rev += total; else active++;  
+            h += `<div class="glass-card">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;"><span class="badge">${o.status}</span><small>${o.date}</small></div>
+                <p><b>👤 ${o.customerName}</b></p><p>📱 ${o.customerPhone}</p>
+                <div style="color:var(--p); font-weight:800; font-size:18px; margin-top:10px;">₹${total}</div>
+                <div style="display:flex; gap:10px; margin-top:15px;">
+                    <button class="action-btn btn-status" style="flex:1" onclick="window.updateStatus('${d.id}', '${o.status}')">Toggle Status</button>
+                    <button class="action-btn btn-del" onclick="window.deleteOrder('${d.id}')">Delete</button>
+                </div>
+            </div>`;
+        });  
+        document.getElementById('order-list').innerHTML = h || "No orders.";  
+        document.getElementById('stat-rev').innerText = "₹" + rev;  
+        document.getElementById('stat-active').innerText = active;  
+    });  
+    window.updateStatus = async (id, current) => { await updateDoc(doc(db, "orders", id), { status: current === "Pending" ? "Delivered" : "Pending" }); };
+    window.deleteOrder = async (id) => { if(confirm("Delete order?")) await deleteDoc(doc(db, "orders", id)); };
+
+    // CHATS
+    onSnapshot(query(collection(db, "messages"), orderBy("date", "desc")), snap => {
+        let h = "";
+        document.getElementById('stat-msgs').innerText = snap.size;
+        snap.forEach(d => {
+            const m = d.data();
+            h += `<div class="glass-card">
+                <div style="display:flex; justify-content:space-between; margin-bottom:10px;">
+                    <span style="font-weight:800; color:var(--p); font-size:12px;">FROM: ${m.user}</span>
+                    <small style="opacity:0.5;">${m.date}</small>
+                </div>
+                <p style="background:rgba(255,255,255,0.05); padding:15px; border-radius:15px; font-size:14px;">${m.message}</p>
+                <div style="margin-top:15px; text-align:right;">
+                    <button class="action-btn btn-del" onclick="window.deleteMsg('${d.id}')">Delete Message</button>
+                </div>
+            </div>`;
+        });
+        document.getElementById('message-list').innerHTML = h || "No messages.";
+    });
+    window.deleteMsg = async (id) => { if(confirm("Delete message?")) await deleteDoc(doc(db, "messages", id)); };
+</script>
+</body>  
+</html>
